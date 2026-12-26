@@ -1,0 +1,185 @@
+<section class="Donemmynaija_studio">
+  <form method="post" action="{% url 'Donemmynaija_edit_profile_basic' %}" enctype="multipart/form-data" id="Donemmynaija_edit_basic_form">
+    {% csrf_token %}
+    <input type="hidden" name="remove_banner" id="Donemmynaija_remove_banner_input" value="0" />
+    <input type="hidden" name="remove_avatar" id="Donemmynaija_remove_avatar_input" value="0" />
+
+    <!-- Banner Studio -->
+    <div class="Donemmynaija_studio_banner">
+      {% if Donemmynaija_profile and Donemmynaija_profile.Donemmynaija_banner %}
+        <img id="Donemmynaija_banner_preview" src="{{ Donemmynaija_profile.Donemmynaija_banner.url }}" alt="Banner preview" />
+      {% else %}
+        <img id="Donemmynaija_banner_preview" src="" alt="" hidden />
+      {% endif %}
+      <div class="Donemmynaija_studio_banner_overlay">
+        <div class="Donemmynaija_camera_icon">📷</div>
+        <h2>Edit your banner image</h2>
+        <p>Recommended image size is 1500x500, JPG or PNG</p>
+        <label class="Donemmynaija_btn_primary Donemmynaija_file_label">
+          Edit banner
+          <input type="file" name="banner" id="Donemmynaija_banner_input" accept="image/png,image/jpeg" hidden />
+        </label>
+        <button type="button" class="Donemmynaija_link_danger" id="Donemmynaija_remove_banner_btn">Remove banner</button>
+      </div>
+    </div>
+
+    <!-- Identity Header + Save/Cancel Bar -->
+    <div class="Donemmynaija_studio_identity_bar">
+      <div class="Donemmynaija_studio_identity_left">
+        <label class="Donemmynaija_studio_avatar_picker" title="Change avatar">
+          {% if Donemmynaija_profile and Donemmynaija_profile.Donemmynaija_avatar %}
+            <img id="Donemmynaija_avatar_preview" src="{{ Donemmynaija_profile.Donemmynaija_avatar.url }}" alt="Avatar" />
+          {% else %}
+            <span id="Donemmynaija_avatar_fallback">DM</span>
+            <img id="Donemmynaija_avatar_preview" src="" alt="" hidden />
+          {% endif %}
+          <span class="Donemmynaija_avatar_overlay_text">Recommended size<br />800x800, JPG or PNG</span>
+          <input type="file" name="avatar" id="Donemmynaija_avatar_input" accept="image/png,image/jpeg" hidden />
+        </label>
+
+        <div>
+          <div class="Donemmynaija_studio_name_row">
+            <h1>{{ Donemmynaija_profile.Donemmynaija_display_name|default:user.username }}</h1>
+            <span class="Donemmynaija_verified_badge">Creator Studio</span>
+          </div>
+          <p class="Donemmynaija_muted">{{ Donemmynaija_profile.Donemmynaija_bio|default:"We are online music promotion and graphic design company." }}</p>
+        </div>
+      </div>
+
+      <div class="Donemmynaija_studio_save_actions">
+        <button type="submit" class="Donemmynaija_btn_primary">Update Profile</button>
+        <a href="?section=profile" class="Donemmynaija_btn_ghost">Cancel</a>
+      </div>
+    </div>
+
+    <!-- Studio Sub-Tabs -->
+    <nav class="Donemmynaija_studio_tabs">
+      <a href="?section=edit-profile&edit_tab=basic" class="Donemmynaija_studio_tab {% if Donemmynaija_edit_tab == 'basic' %}is-active{% endif %}">Basic Information</a>
+      <a href="?section=edit-profile&edit_tab=password" class="Donemmynaija_studio_tab {% if Donemmynaija_edit_tab == 'password' %}is-active{% endif %}">Change Password</a>
+      <a href="?section=edit-profile&edit_tab=email" class="Donemmynaija_studio_tab {% if Donemmynaija_edit_tab == 'email' %}is-active{% endif %}">Update Email</a>
+      <a href="?section=edit-profile&edit_tab=url" class="Donemmynaija_studio_tab {% if Donemmynaija_edit_tab == 'url' %}is-active{% endif %}">Update Artist URL</a>
+      <a href="?section=edit-profile&edit_tab=apps" class="Donemmynaija_studio_tab {% if Donemmynaija_edit_tab == 'apps' %}is-active{% endif %}">Apps</a>
+      <a href="?section=edit-profile&edit_tab=notifications" class="Donemmynaija_studio_tab {% if Donemmynaija_edit_tab == 'notifications' %}is-active{% endif %}">Notifications</a>
+      <a href="?section=edit-profile&edit_tab=delete" class="Donemmynaija_studio_tab is-danger {% if Donemmynaija_edit_tab == 'delete' %}is-active{% endif %}">Delete Account</a>
+    </nav>
+
+    {% if Donemmynaija_edit_tab == 'basic' %}
+      <div class="Donemmynaija_studio_panel">
+        <div class="Donemmynaija_two_col">
+          <label class="Donemmynaija_field">
+            <span>Name</span>
+            <input type="text" name="display_name" value="{{ Donemmynaija_profile.Donemmynaija_display_name }}" required />
+          </label>
+          <label class="Donemmynaija_field">
+            <span>Brand / Broadcast Label</span>
+            <input type="text" name="brand_label" value="{{ Donemmynaija_profile.Donemmynaija_brand_label }}" />
+          </label>
+        </div>
+
+        <div class="Donemmynaija_two_col">
+          <label class="Donemmynaija_field">
+            <span>Hometown</span>
+            <input type="text" name="hometown" value="{{ Donemmynaija_profile.Donemmynaija_hometown }}" />
+          </label>
+          <label class="Donemmynaija_field">
+            <span>Website URL</span>
+            <input type="url" name="website" value="{{ Donemmynaija_profile.Donemmynaija_website }}" placeholder="https://" />
+          </label>
+        </div>
+
+        <label class="Donemmynaija_field">
+          <span>Short Biography</span>
+          <textarea name="bio" id="Donemmynaija_bio_input" rows="4" maxlength="800">{{ Donemmynaija_profile.Donemmynaija_bio }}</textarea>
+          <small class="Donemmynaija_muted">You have <span id="Donemmynaija_bio_count">{{ Donemmynaija_bio_chars_left }}</span> characters left.</small>
+        </label>
+
+        <label class="Donemmynaija_field">
+          <span>Genre</span>
+          <select name="primary_genre">
+            {% for g in Donemmynaija_genres %}
+              <option value="{{ g.Donemmynaija_name }}" {% if Donemmynaija_profile.Donemmynaija_primary_genre == g.Donemmynaija_name %}selected{% endif %}>{{ g.Donemmynaija_name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <div class="Donemmynaija_social_grid">
+          <div class="Donemmynaija_social_row is-twitter">
+            <span class="Donemmynaija_social_badge">𝕏</span>
+            <input type="text" name="twitter" value="{{ Donemmynaija_profile.Donemmynaija_twitter }}" placeholder="@donemmynaijacom" />
+          </div>
+          <div class="Donemmynaija_social_row">
+            <span class="Donemmynaija_social_badge">IG</span>
+            <input type="text" name="instagram" value="{{ Donemmynaija_profile.Donemmynaija_instagram }}" placeholder="donemmynaijaceo" />
+          </div>
+          <div class="Donemmynaija_social_row is-facebook">
+            <span class="Donemmynaija_social_badge">f</span>
+            <input type="text" name="facebook" value="{{ Donemmynaija_profile.Donemmynaija_facebook }}" placeholder="https://facebook.com/donemmynaijacom" />
+          </div>
+          <div class="Donemmynaija_social_row is-youtube">
+            <span class="Donemmynaija_social_badge">▶</span>
+            <input type="text" name="youtube" value="{{ Donemmynaija_profile.Donemmynaija_youtube }}" placeholder="Enter a YouTube URL" />
+          </div>
+          <div class="Donemmynaija_social_row">
+            <span class="Donemmynaija_social_badge">♪</span>
+            <input type="text" name="tiktok" value="{{ Donemmynaija_profile.Donemmynaija_tiktok }}" placeholder="Enter a TikTok URL" />
+          </div>
+          <div class="Donemmynaija_social_row">
+            <span class="Donemmynaija_social_badge">✦</span>
+            <input type="text" name="linktree" value="{{ Donemmynaija_profile.Donemmynaija_linktree }}" placeholder="Enter a Linktree URL" />
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </form>
+
+  {% if Donemmynaija_edit_tab == 'password' %}
+    <form method="post" action="{% url 'Donemmynaija_change_password' %}" class="Donemmynaija_studio_panel Donemmynaija_form">
+      {% csrf_token %}
+      <h3>Change Password</h3>
+      <label>Current Password <input type="password" name="current_password" required /></label>
+      <label>New Password <input type="password" name="new_password" required /></label>
+      <label>Confirm New Password <input type="password" name="confirm_password" required /></label>
+      <button type="submit" class="Donemmynaija_btn_primary">Update Password</button>
+    </form>
+  {% elif Donemmynaija_edit_tab == 'email' %}
+    <form method="post" action="{% url 'Donemmynaija_update_email' %}" class="Donemmynaija_studio_panel Donemmynaija_form">
+      {% csrf_token %}
+      <h3>Update Email</h3>
+      <label>Account Email <input type="email" name="email" value="{{ user.email }}" required /></label>
+      <button type="submit" class="Donemmynaija_btn_primary">Save Email</button>
+    </form>
+  {% elif Donemmynaija_edit_tab == 'url' %}
+    <form method="post" action="{% url 'Donemmynaija_update_artist_url' %}" class="Donemmynaija_studio_panel Donemmynaija_form">
+      {% csrf_token %}
+      <h3>Update Artist URL</h3>
+      <label>Handle <input type="text" name="username" value="{{ user.username }}" required /></label>
+      <button type="submit" class="Donemmynaija_btn_primary">Save Artist URL</button>
+    </form>
+  {% elif Donemmynaija_edit_tab == 'apps' %}
+    <form method="post" action="{% url 'Donemmynaija_update_preferences' %}" class="Donemmynaija_studio_panel Donemmynaija_form">
+      {% csrf_token %}
+      <input type="hidden" name="mode" value="apps" />
+      <h3>Connected Creator Apps</h3>
+      <label class="Donemmynaija_check_row"><input type="checkbox" name="app_connected" {% if Donemmynaija_profile.Donemmynaija_app_connected %}checked{% endif %} /> Enable Donemmynaija Creator Sync</label>
+      <button type="submit" class="Donemmynaija_btn_primary">Save App Settings</button>
+    </form>
+  {% elif Donemmynaija_edit_tab == 'notifications' %}
+    <form method="post" action="{% url 'Donemmynaija_update_preferences' %}" class="Donemmynaija_studio_panel Donemmynaija_form">
+      {% csrf_token %}
+      <input type="hidden" name="mode" value="notifications" />
+      <h3>Notifications</h3>
+      <label class="Donemmynaija_check_row"><input type="checkbox" name="notify_followers" {% if Donemmynaija_profile.Donemmynaija_notify_followers %}checked{% endif %} /> New followers</label>
+      <label class="Donemmynaija_check_row"><input type="checkbox" name="notify_reposts" {% if Donemmynaija_profile.Donemmynaija_notify_reposts %}checked{% endif %} /> Re-ups and likes</label>
+      <label class="Donemmynaija_check_row"><input type="checkbox" name="notify_messages" {% if Donemmynaija_profile.Donemmynaija_notify_messages %}checked{% endif %} /> Direct messages</label>
+      <button type="submit" class="Donemmynaija_btn_primary">Save Notifications</button>
+    </form>
+  {% elif Donemmynaija_edit_tab == 'delete' %}
+    <form method="post" action="{% url 'Donemmynaija_delete_account' %}" class="Donemmynaija_studio_panel Donemmynaija_form">
+      {% csrf_token %}
+      <h3 class="Donemmynaija_danger_text">Delete Account</h3>
+      <p class="Donemmynaija_muted">This permanently deletes your profile, uploads, and playlists. Type <strong>DELETE</strong> below to confirm.</p>
+      <label>Confirmation <input type="text" name="confirm_delete" required /></label>
+      <button type="submit" class="Donemmynaija_btn_danger">Permanently Delete Account</button>
+    </form>
+  {% endif %}
+</section>

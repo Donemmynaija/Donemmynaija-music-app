@@ -1,0 +1,282 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Donemmynaija Music</title>
+  <link rel="stylesheet" href="{% static 'Donemmynaija_music/css/Donemmynaija_style.css' %}" />
+</head>
+<body class="Donemmynaija_body">
+  <header class="Donemmynaija_topbar">
+    <div class="Donemmynaija_topbar_left">
+      <button type="button" id="Donemmynaija_menu_toggle" class="Donemmynaija_icon_btn">☰</button>
+      <a href="{% url 'Donemmynaija_index' %}" class="Donemmynaija_brand">
+        <span class="Donemmynaija_brand_badge">DM</span>
+        <span>Donemmynaija <strong>Music</strong></span>
+      </a>
+    </div>
+
+    <form method="get" action="{% url 'Donemmynaija_index' %}" class="Donemmynaija_search_form">
+      <input type="search" name="q" class="Donemmynaija_search_input" value="{{ Donemmynaija_search_query }}" placeholder="Search artists, songs, albums..." />
+    </form>
+
+    <div class="Donemmynaija_topbar_actions">
+      {% if user.is_authenticated %}
+        <button type="button" class="Donemmynaija_btn_primary" data-open-modal="Donemmynaija_upload_modal">+ Upload</button>
+        <div class="Donemmynaija_profile_menu" id="Donemmynaija_profile_menu">
+          <button type="button" id="Donemmynaija_avatar_btn" class="Donemmynaija_avatar_btn">
+            {% if Donemmynaija_profile and Donemmynaija_profile.Donemmynaija_avatar %}
+              <img src="{{ Donemmynaija_profile.Donemmynaija_avatar.url }}" alt="{{ user.username }}" />
+            {% else %}
+              <span>{{ user.username|slice:":2"|upper }}</span>
+            {% endif %}
+          </button>
+          <div id="Donemmynaija_profile_dropdown" class="Donemmynaija_dropdown" hidden>
+            <div class="Donemmynaija_dropdown_header">
+              <strong>{{ Donemmynaija_profile.Donemmynaija_display_name|default:user.username }}</strong>
+              <span>@{{ user.username }}</span>
+            </div>
+            <a href="{% url 'Donemmynaija_index' %}?section=profile" class="Donemmynaija_dropdown_item">Creator Profile</a>
+            <a href="{% url 'Donemmynaija_index' %}?section=edit-profile" class="Donemmynaija_dropdown_item">Edit Profile</a>
+            <button type="button" class="Donemmynaija_dropdown_item" data-open-modal="Donemmynaija_playlist_modal">New Playlist</button>
+            <button type="button" class="Donemmynaija_dropdown_item" data-open-modal="Donemmynaija_inbox_modal">Messaging</button>
+            <button type="button" class="Donemmynaija_dropdown_item" data-open-modal="Donemmynaija_compose_modal">Send Message</button>
+            <button type="button" class="Donemmynaija_dropdown_item" data-open-modal="Donemmynaija_care_modal">Customer Care</button>
+            <form method="post" action="{% url 'Donemmynaija_signout' %}">{% csrf_token %}<button type="submit" class="Donemmynaija_dropdown_item is-danger">Sign Out</button></form>
+          </div>
+        </div>
+      {% else %}
+        <button type="button" class="Donemmynaija_btn_ghost" data-open-modal="Donemmynaija_auth_modal">Sign In</button>
+        <button type="button" class="Donemmynaija_btn_primary" data-open-modal="Donemmynaija_auth_modal">Sign Up</button>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="Donemmynaija_messages">
+      {% for message in messages %}<div class="Donemmynaija_message">{{ message }}</div>{% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="Donemmynaija_shell">
+    <aside id="Donemmynaija_sidebar" class="Donemmynaija_sidebar">
+      <nav class="Donemmynaija_nav">
+        <a href="{% url 'Donemmynaija_index' %}?section=discover" class="Donemmynaija_nav_link {% if Donemmynaija_section == 'discover' %}is-active{% endif %}">Discover</a>
+        <a href="{% url 'Donemmynaija_index' %}?section=charts" class="Donemmynaija_nav_link {% if Donemmynaija_section == 'charts' %}is-active{% endif %}">Top Charts</a>
+        <a href="{% url 'Donemmynaija_index' %}?section=profile" class="Donemmynaija_nav_link {% if Donemmynaija_section == 'profile' %}is-active{% endif %}">Creator Profile</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'Donemmynaija_index' %}?section=edit-profile" class="Donemmynaija_nav_link {% if Donemmynaija_section == 'edit-profile' %}is-active{% endif %}">Edit Profile</a>
+        {% endif %}
+        <a href="{% url 'Donemmynaija_index' %}?section=library" class="Donemmynaija_nav_link {% if Donemmynaija_section == 'library' %}is-active{% endif %}">My Library</a>
+      </nav>
+    </aside>
+
+    <main class="Donemmynaija_main">
+      {% if Donemmynaija_section == 'edit-profile' and user.is_authenticated %}
+        {% include "Donemmynaija_music/partials/edit_profile.html" %}
+      {% elif Donemmynaija_section == 'profile' %}
+        <section class="Donemmynaija_creator_header">
+          <div class="Donemmynaija_creator_banner">
+            {% if Donemmynaija_featured_profile and Donemmynaija_featured_profile.Donemmynaija_banner %}
+              <img src="{{ Donemmynaija_featured_profile.Donemmynaija_banner.url }}" alt="Banner" />
+            {% endif %}
+            <div class="Donemmynaija_banner_overlay"></div>
+          </div>
+          <div class="Donemmynaija_creator_meta_bar">
+            <div class="Donemmynaija_creator_identity">
+              <div class="Donemmynaija_creator_avatar">
+                {% if Donemmynaija_featured_profile and Donemmynaija_featured_profile.Donemmynaija_avatar %}
+                  <img src="{{ Donemmynaija_featured_profile.Donemmynaija_avatar.url }}" alt="Avatar" />
+                {% else %}
+                  <span>DM</span>
+                {% endif %}
+              </div>
+              <div>
+                <div class="Donemmynaija_creator_name_row">
+                  <h1>{{ Donemmynaija_featured_profile.Donemmynaija_display_name|default:"Donemmynaija Music Blog" }}</h1>
+                  {% if Donemmynaija_featured_profile.Donemmynaija_verified %}<span class="Donemmynaija_verified_badge">Verified</span>{% endif %}
+                </div>
+                <p class="Donemmynaija_creator_sub">@{{ Donemmynaija_featured_user.username|default:"donemmynaija" }} · {{ Donemmynaija_featured_profile.Donemmynaija_hometown|default:"Lagos, Nigeria" }}</p>
+                <p class="Donemmynaija_creator_bio">{{ Donemmynaija_featured_profile.Donemmynaija_bio|default:"Online music promotion, artist discovery & visual branding." }}</p>
+              </div>
+            </div>
+            <div class="Donemmynaija_creator_stats_actions">
+              <div class="Donemmynaija_stats_group">
+                <div class="Donemmynaija_stat_box"><strong>{{ Donemmynaija_total_account_plays }}</strong><span>Total Account Plays</span></div>
+                <div class="Donemmynaija_stat_box"><strong id="Donemmynaija_followers_count">{{ Donemmynaija_followers_count }}</strong><span>Followers</span></div>
+                <div class="Donemmynaija_stat_box"><strong>{{ Donemmynaija_following_count }}</strong><span>Following</span></div>
+              </div>
+              <div class="Donemmynaija_action_row">
+                {% if Donemmynaija_featured_user and user.is_authenticated and user.pk != Donemmynaija_featured_user.pk %}
+                  <button type="button" class="Donemmynaija_btn_primary Donemmynaija_follow_btn" data-follow-id="{{ Donemmynaija_featured_user.id }}">{% if Donemmynaija_featured_user.id in Donemmynaija_following_ids %}Following{% else %}Follow{% endif %}</button>
+                {% endif %}
+                {% if user.is_authenticated %}
+                  <a href="{% url 'Donemmynaija_index' %}?section=edit-profile" class="Donemmynaija_btn_ghost">Edit Profile</a>
+                  <button type="button" class="Donemmynaija_btn_ghost" data-open-modal="Donemmynaija_playlist_modal">+ Playlist</button>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <nav class="Donemmynaija_profile_tabs">
+            <a href="?section=profile&tab=all" class="Donemmynaija_tab_link {% if Donemmynaija_profile_tab == 'all' %}is-active{% endif %}">All</a>
+            <a href="?section=profile&tab=songs" class="Donemmynaija_tab_link {% if Donemmynaija_profile_tab == 'songs' %}is-active{% endif %}">Top Songs</a>
+            <a href="?section=profile&tab=playlists" class="Donemmynaija_tab_link {% if Donemmynaija_profile_tab == 'playlists' %}is-active{% endif %}">Playlists</a>
+            <a href="?section=profile&tab=reups" class="Donemmynaija_tab_link {% if Donemmynaija_profile_tab == 'reups' %}is-active{% endif %}">Re-Ups</a>
+            <a href="?section=profile&tab=likes" class="Donemmynaija_tab_link {% if Donemmynaija_profile_tab == 'likes' %}is-active{% endif %}">Likes</a>
+            <a href="?section=profile&tab=followers" class="Donemmynaija_tab_link {% if Donemmynaija_profile_tab == 'followers' %}is-active{% endif %}">Followers</a>
+          </nav>
+        </section>
+
+        {% if Donemmynaija_profile_tab == 'all' or Donemmynaija_profile_tab == 'songs' %}
+          <section class="Donemmynaija_section">
+            <div class="Donemmynaija_section_head"><h2>Top Songs</h2></div>
+            <div class="Donemmynaija_grid">
+              {% for r in Donemmynaija_artist_releases %}{% include "Donemmynaija_music/partials/release_card.html" with release=r %}{% empty %}<p class="Donemmynaija_muted">No uploaded songs yet.</p>{% endfor %}
+            </div>
+          </section>
+        {% endif %}
+        {% if Donemmynaija_profile_tab == 'all' or Donemmynaija_profile_tab == 'playlists' %}
+          <section class="Donemmynaija_section">
+            <div class="Donemmynaija_section_head"><h2>Playlists</h2></div>
+            <div class="Donemmynaija_grid">
+              {% for pl in Donemmynaija_playlists %}
+                <article class="Donemmynaija_card"><div class="Donemmynaija_card_cover">{% if pl.Donemmynaija_cover %}<img src="{{ pl.Donemmynaija_cover.url }}" alt="{{ pl.Donemmynaija_title }}" />{% else %}<div class="Donemmynaija_cover_fallback">PL</div>{% endif %}</div><div class="Donemmynaija_card_meta"><h3>{{ pl.Donemmynaija_title }}</h3><p>{{ pl.Donemmynaija_tracks.count }} tracks</p></div></article>
+              {% empty %}<p class="Donemmynaija_muted">No playlists yet.</p>{% endfor %}
+            </div>
+          </section>
+        {% endif %}
+        {% if Donemmynaija_profile_tab == 'all' or Donemmynaija_profile_tab == 'reups' %}
+          <section class="Donemmynaija_section">
+            <div class="Donemmynaija_section_head"><h2>Re-Ups</h2></div>
+            <div class="Donemmynaija_grid">{% for r in Donemmynaija_reup_releases %}{% include "Donemmynaija_music/partials/release_card.html" with release=r %}{% empty %}<p class="Donemmynaija_muted">No re-ups yet.</p>{% endfor %}</div>
+          </section>
+        {% endif %}
+        {% if Donemmynaija_profile_tab == 'all' or Donemmynaija_profile_tab == 'likes' %}
+          <section class="Donemmynaija_section">
+            <div class="Donemmynaija_section_head"><h2>Likes</h2></div>
+            <div class="Donemmynaija_grid">{% for r in Donemmynaija_liked_releases %}{% include "Donemmynaija_music/partials/release_card.html" with release=r %}{% empty %}<p class="Donemmynaija_muted">No likes yet.</p>{% endfor %}</div>
+          </section>
+        {% endif %}
+        {% if Donemmynaija_profile_tab == 'all' or Donemmynaija_profile_tab == 'followers' %}
+          <section class="Donemmynaija_section">
+            <div class="Donemmynaija_section_head"><h2>Followers</h2></div>
+            <div class="Donemmynaija_followers_grid">
+              {% for f_user in Donemmynaija_followers_users %}
+                <div class="Donemmynaija_follower_card"><div class="Donemmynaija_follower_avatar">{{ f_user.username|slice:":2"|upper }}</div><strong>@{{ f_user.username }}</strong></div>
+              {% empty %}<p class="Donemmynaija_muted">No followers yet.</p>{% endfor %}
+            </div>
+          </section>
+        {% endif %}
+
+      {% elif Donemmynaija_section == 'charts' %}
+        <section class="Donemmynaija_section">
+          <div class="Donemmynaija_section_head"><h2>Top Charts</h2></div>
+          <div class="Donemmynaija_grid">{% for r in Donemmynaija_trending_songs %}{% include "Donemmynaija_music/partials/release_card.html" with release=r %}{% empty %}<p class="Donemmynaija_muted">No charting songs yet.</p>{% endfor %}</div>
+        </section>
+
+      {% elif Donemmynaija_section == 'library' %}
+        <section class="Donemmynaija_section">
+          <div class="Donemmynaija_section_head"><h2>My Saved Library</h2></div>
+          <div class="Donemmynaija_grid">{% for r in Donemmynaija_library_items %}{% include "Donemmynaija_music/partials/release_card.html" with release=r %}{% empty %}<p class="Donemmynaija_muted">Your library is empty.</p>{% endfor %}</div>
+        </section>
+
+      {% else %}
+        <section class="Donemmynaija_hero">
+          <span class="Donemmynaija_kicker">Official Streaming Hub</span>
+          <h1>Discover independent <span>Afrobeats &amp; Amapiano</span>.</h1>
+          <p>Stream trending singles, explore curated albums, and manage your creator studio.</p>
+        </section>
+        <section class="Donemmynaija_section">
+          <div class="Donemmynaija_section_head"><h2>Trending Songs</h2></div>
+          <div class="Donemmynaija_grid">{% for r in Donemmynaija_trending_songs %}{% include "Donemmynaija_music/partials/release_card.html" with release=r %}{% empty %}<p class="Donemmynaija_muted">No songs yet.</p>{% endfor %}</div>
+        </section>
+        <section class="Donemmynaija_section">
+          <div class="Donemmynaija_section_head"><h2>Trending Albums &amp; EPs</h2></div>
+          <div class="Donemmynaija_grid">{% for r in Donemmynaija_trending_albums %}{% include "Donemmynaija_music/partials/release_card.html" with release=r %}{% empty %}<p class="Donemmynaija_muted">No albums yet.</p>{% endfor %}</div>
+        </section>
+      {% endif %}
+
+      <footer class="Donemmynaija_footer">
+        <div class="Donemmynaija_footer_brand">Donemmynaija Music</div>
+        <p class="Donemmynaija_footer_credit">Developed by <strong>Donemmynaija Software Development</strong> &copy; {{ Donemmynaija_year }}. All Rights Reserved.</p>
+      </footer>
+    </main>
+  </div>
+
+  <div class="Donemmynaija_player">
+    <div class="Donemmynaija_player_info">
+      <strong id="Donemmynaija_player_title">Select a track to stream</strong>
+      <span id="Donemmynaija_player_artist">Donemmynaija Music</span>
+    </div>
+    <audio id="Donemmynaija_audio_el" controls preload="metadata"></audio>
+  </div>
+
+  <div id="Donemmynaija_auth_modal" class="Donemmynaija_modal" hidden>
+    <div class="Donemmynaija_modal_box">
+      <button type="button" class="Donemmynaija_modal_close" data-close-modal="Donemmynaija_auth_modal">✕</button>
+      <h3>Sign In</h3>
+      <form method="post" action="{% url 'Donemmynaija_signin' %}" class="Donemmynaija_form">
+        {% csrf_token %}
+        <label>Username or Email <input type="text" name="username" required /></label>
+        <label>Password <input type="password" name="password" required /></label>
+        <button type="submit" class="Donemmynaija_btn_primary Donemmynaija_full">Sign In</button>
+      </form>
+      <hr class="Donemmynaija_divider" />
+      <form method="post" action="{% url 'Donemmynaija_signup' %}" class="Donemmynaija_form">
+        {% csrf_token %}
+        <label>New Username <input type="text" name="username" required /></label>
+        <label>Email <input type="email" name="email" /></label>
+        <label>Password <input type="password" name="password" required /></label>
+        <button type="submit" class="Donemmynaija_btn_ghost Donemmynaija_full">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  {% if user.is_authenticated %}
+    <div id="Donemmynaija_upload_modal" class="Donemmynaija_modal" hidden>
+      <div class="Donemmynaija_modal_box">
+        <button type="button" class="Donemmynaija_modal_close" data-close-modal="Donemmynaija_upload_modal">✕</button>
+        <h3>Upload Release</h3>
+        <form method="post" action="{% url 'Donemmynaija_upload_release' %}" enctype="multipart/form-data" class="Donemmynaija_form">{% csrf_token %}{{ Donemmynaija_upload_form.as_p }}<button type="submit" class="Donemmynaija_btn_primary Donemmynaija_full">Publish</button></form>
+      </div>
+    </div>
+    <div id="Donemmynaija_playlist_modal" class="Donemmynaija_modal" hidden>
+      <div class="Donemmynaija_modal_box">
+        <button type="button" class="Donemmynaija_modal_close" data-close-modal="Donemmynaija_playlist_modal">✕</button>
+        <h3>Create Playlist</h3>
+        <form method="post" action="{% url 'Donemmynaija_create_playlist' %}" enctype="multipart/form-data" class="Donemmynaija_form">{% csrf_token %}{{ Donemmynaija_playlist_form.as_p }}<button type="submit" class="Donemmynaija_btn_primary Donemmynaija_full">Save Playlist</button></form>
+      </div>
+    </div>
+    <div id="Donemmynaija_inbox_modal" class="Donemmynaija_modal" hidden>
+      <div class="Donemmynaija_modal_box">
+        <button type="button" class="Donemmynaija_modal_close" data-close-modal="Donemmynaija_inbox_modal">✕</button>
+        <h3>Messaging</h3>
+        <ul class="Donemmynaija_list">{% for m in Donemmynaija_inbox_messages %}<li><strong>@{{ m.Donemmynaija_sender.username }} → @{{ m.Donemmynaija_recipient.username }}</strong><p>{{ m.Donemmynaija_body }}</p></li>{% empty %}<li>No messages yet.</li>{% endfor %}</ul>
+      </div>
+    </div>
+    <div id="Donemmynaija_compose_modal" class="Donemmynaija_modal" hidden>
+      <div class="Donemmynaija_modal_box">
+        <button type="button" class="Donemmynaija_modal_close" data-close-modal="Donemmynaija_compose_modal">✕</button>
+        <h3>Send Message</h3>
+        <form method="post" action="{% url 'Donemmynaija_send_message' %}" class="Donemmynaija_form">
+          {% csrf_token %}
+          <label>Recipient <select name="recipient_id" required>{% for u in Donemmynaija_other_users %}<option value="{{ u.id }}">@{{ u.username }}</option>{% endfor %}</select></label>
+          <label>Message <textarea name="body" rows="4" required></textarea></label>
+          <button type="submit" class="Donemmynaija_btn_primary Donemmynaija_full">Send</button>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+
+  <div id="Donemmynaija_care_modal" class="Donemmynaija_modal" hidden>
+    <div class="Donemmynaija_modal_box">
+      <button type="button" class="Donemmynaija_modal_close" data-close-modal="Donemmynaija_care_modal">✕</button>
+      <h3>Customer Care</h3>
+      <form method="post" action="{% url 'Donemmynaija_customer_care' %}" class="Donemmynaija_form">{% csrf_token %}<label>Subject <input type="text" name="subject" required /></label><label>Message <textarea name="message" rows="4" required></textarea></label><button type="submit" class="Donemmynaija_btn_primary Donemmynaija_full">Submit</button></form>
+    </div>
+  </div>
+
+  <script src="{% static 'Donemmynaija_music/js/Donemmynaija_app.js' %}"></script>
+</body>
+</html>

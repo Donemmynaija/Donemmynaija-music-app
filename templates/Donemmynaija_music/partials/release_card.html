@@ -1,0 +1,24 @@
+<article
+  class="Donemmynaija_card"
+  data-release-id="{{ release.id }}"
+  data-title="{{ release.Donemmynaija_title }}"
+  data-artist="{{ release.Donemmynaija_artist }}"
+  data-audio="{% if release.Donemmynaija_audio %}{{ release.Donemmynaija_audio.url }}{% endif %}"
+>
+  <div class="Donemmynaija_card_cover">
+    {% if release.Donemmynaija_cover %}<img src="{{ release.Donemmynaija_cover.url }}" alt="{{ release.Donemmynaija_title }}" />{% else %}<div class="Donemmynaija_cover_fallback">DM</div>{% endif %}
+    <button type="button" class="Donemmynaija_play_btn" aria-label="Play {{ release.Donemmynaija_title }}">▶</button>
+  </div>
+  <div class="Donemmynaija_card_meta">
+    <h3>{{ release.Donemmynaija_title }}</h3>
+    <p>{{ release.Donemmynaija_artist }}</p>
+    <div class="Donemmynaija_card_foot">
+      <span id="Donemmynaija_plays_{{ release.id }}">{{ release.Donemmynaija_plays }} plays</span>
+      <div class="Donemmynaija_card_actions">
+        <button type="button" class="Donemmynaija_mini_btn Donemmynaija_like_btn {% if release.id in Donemmynaija_liked_ids %}is-active{% endif %}" data-like-id="{{ release.id }}">♥</button>
+        <button type="button" class="Donemmynaija_mini_btn Donemmynaija_reup_btn {% if release.id in Donemmynaija_reup_ids %}is-active{% endif %}" data-reup-id="{{ release.id }}">↻</button>
+        <button type="button" class="Donemmynaija_mini_btn Donemmynaija_save_btn {% if release.id in Donemmynaija_saved_ids %}is-active{% endif %}" data-save-id="{{ release.id }}">Save</button>
+      </div>
+    </div>
+  </div>
+</article>
